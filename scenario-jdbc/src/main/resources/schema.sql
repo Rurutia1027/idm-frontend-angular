@@ -1,0 +1,4 @@
+CREATE TABLE users (
+    id VARCHAR(64) PRIMARY KEY,
+    name VARCHAR(128) NOT NULL
+);

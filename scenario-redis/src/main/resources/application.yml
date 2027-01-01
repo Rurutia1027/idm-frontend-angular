@@ -1,0 +1,62 @@
+server:
+  port: ${SERVER_PORT:18090}
+
+spring:
+  application:
+    name: scenario-redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+
+otel:
+  service:
+    name: scenario-redis
+  traces:
+    exporter: otlp
+    sampler: parentbased_always_on
+  metrics:
+    exporter: otlp
+  logs:
+    exporter: otlp
+  exporter:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4317}
+      protocol: grpc
+  # Bounded in-process queues. The business thread only offers a finished span or
+  # log into this queue and returns. Export runs later on the BatchSpanProcessor /
+  # BatchLogRecordProcessor worker thread, so a slow Collector does not block the
+  # request thread. When the queue is full, new spans/logs are dropped.
+  bsp:
+    max:
+      queue:
+        size: 2048          # otel.bsp.max.queue.size: max finished spans waiting to export
+      export:
+        batch:
+          size: 512         # otel.bsp.max.export.batch.size: max spans sent in one Collector export
+    schedule:
+      delay: 5s             # otel.bsp.schedule.delay: export at least this often even if the batch is not full
+    export:
+      timeout: 30s          # otel.bsp.export.timeout: worker gives up on a stuck export; app threads stay free
+  blrp:
+    max:
+      queue:
+        size: 2048          # otel.blrp.max.queue.size: max finished log records waiting to export
+      export:
+        batch:
+          size: 512         # otel.blrp.max.export.batch.size: max logs sent in one Collector export
+    schedule:
+      delay: 5s             # otel.blrp.schedule.delay: export logs at least this often
+    export:
+      timeout: 30s          # otel.blrp.export.timeout: log-export worker timeout
+  propagators:
+    - tracecontext
+    - baggage
+  resource:
+    attributes:
+      service.namespace: otel-in-action
+      deployment.environment: local
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{trace_id:-},%X{span_id:-}]"

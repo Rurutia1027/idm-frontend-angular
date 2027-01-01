@@ -9,3 +9,4 @@ target/
 *.log
 .run/
 .mvn/wrapper/maven-wrapper.jar
+.badger-display.txt

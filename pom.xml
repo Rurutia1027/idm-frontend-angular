@@ -9,15 +9,16 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>OTel in Action</name>
-    <description>Spring Boot labs for OpenTelemetry tracing across HTTP, gRPC, Kafka, and RabbitMQ.</description>
+    <description>Independent Spring Boot labs for OpenTelemetry tracing scenarios.</description>
 
     <modules>
-        <module>proto</module>
-        <module>common</module>
-        <module>gateway-service</module>
-        <module>user-service</module>
-        <module>group-service</module>
-        <module>org-service</module>
+        <module>scenario-http-cross-service</module>
+        <module>scenario-thread-context</module>
+        <module>scenario-async-callback</module>
+        <module>scenario-messaging</module>
+        <module>scenario-jdbc</module>
+        <module>scenario-redis</module>
+        <module>scenario-circuit-breaker</module>
     </modules>
 
     <properties>
@@ -43,16 +44,6 @@
                 <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>demo.otel</groupId>
-                <artifactId>proto</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>demo.otel</groupId>
-                <artifactId>common</artifactId>
-                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

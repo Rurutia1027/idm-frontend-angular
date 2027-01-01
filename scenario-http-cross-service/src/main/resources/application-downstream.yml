@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:18087}
+
+spring:
+  application:
+    name: http-downstream
+
+otel:
+  service:
+    name: http-downstream
