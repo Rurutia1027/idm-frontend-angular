@@ -1,0 +1,42 @@
+server:
+  port: ${SERVER_PORT:18083}
+
+spring:
+  application:
+    name: org-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+otel:
+  service:
+    name: org-service
+  traces:
+    exporter: otlp
+    sampler: parentbased_traceidratio
+    sampler.arg: ${OTEL_TRACES_SAMPLER_ARG:1.0}
+  metrics:
+    exporter: otlp
+  logs:
+    exporter: otlp
+  exporter:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4317}
+      protocol: grpc
+  propagators:
+    - tracecontext
+    - baggage
+  resource:
+    attributes:
+      service.namespace: otel-in-action
+      deployment.environment: local
+      demo.theme: http-rabbit-manual-propagation
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{trace_id:-},%X{span_id:-}]"

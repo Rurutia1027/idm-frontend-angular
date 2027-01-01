@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:18080}
+
+spring:
+  application:
+    name: gateway-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  grpc:
+    client:
+      channel:
+        user:
+          target: ${USER_GRPC_TARGET:static://localhost:19091}
+
+org:
+  base-url: ${ORG_BASE_URL:http://localhost:18083}
+
+otel:
+  service:
+    name: gateway-service
+  traces:
+    exporter: otlp
+    sampler: parentbased_traceidratio
+    sampler.arg: ${OTEL_TRACES_SAMPLER_ARG:1.0}
+  metrics:
+    exporter: otlp
+  logs:
+    exporter: otlp
+  exporter:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4317}
+      protocol: grpc
+  propagators:
+    - tracecontext
+    - baggage
+  resource:
+    attributes:
+      service.namespace: otel-in-action
+      deployment.environment: local
+      demo.theme: sampling-baggage-http-grpc-kafka
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{trace_id:-},%X{span_id:-}]"
