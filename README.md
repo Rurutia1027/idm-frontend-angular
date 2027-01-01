@@ -9,6 +9,65 @@ Trace storage sand viewing go through **Jaeger**. Applications do not write to J
 Spring SDK -- OTLP --> OTel Collecttor --OTLP--> Jaeger (storage + UI)
 ```
 
+```
+/*
+ * OTel in Action — component communication
+ *
+ * Business path (one POST /api/onboard):
+ *
+ *   Client
+ *     |
+ *     | HTTP :18080  POST /api/onboard
+ *     v
+ *   gateway-service
+ *     | \
+ *     |  \ HTTP :18083  GET /orgs/{id}
+ *     |   \----------------------------> org-service
+ *     |
+ *     | gRPC :19091  UserService.CreateUser
+ *     +--------------------------------> user-service
+ *     |
+ *     | Kafka topic  user.created
+ *     +------------> Kafka :9092 / :19092
+ *                         |
+ *                         | consume
+ *                         v
+ *                    group-service
+ *                         |
+ *                         | RabbitMQ exchange org.membership
+ *                         | queue org.membership.queue
+ *                         v
+ *                      RabbitMQ :5672
+ *                         |
+ *                         | consume
+ *                         v
+ *                    org-service
+ *
+ * Also available, not on the onboard path:
+ *   gateway-service --HTTP--> org-service     GET /api/orgs/{id}
+ *   user-service              HTTP :18081     GET /users/{id}
+ *   group-service             HTTP :18082     GET /groups/{id}/members
+ *   org-service               HTTP :18083     GET /orgs/{id}/members
+ *
+ * Telemetry path:
+ *
+ *   gateway-service --+
+ *   user-service -----+  OTLP gRPC :4317
+ *   group-service ----+----------------> OTel Collector
+ *   org-service ------+                      |
+ *                                            | OTLP traces
+ *                                            v
+ *                                         Jaeger
+ *                                            |
+ *                                            | UI :16686
+ *                                            v
+ *                                          Browser
+ *
+ *   Collector debug exporter prints metrics/logs to Collector logs.
+ *   Apps never write to Jaeger directly.
+ */
+```
+
 ## How the project is split
 
 | Project           | Port               | Communication                                              | OTel topic                                                                   |
